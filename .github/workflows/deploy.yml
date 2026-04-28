@@ -1,0 +1,74 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  PLASTRON_REPO: ${{ vars.PLASTRON_REPO || format('{0}/plastron', github.repository_owner) }}
+  PLASTRON_REF: ${{ vars.PLASTRON_REF || 'main' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # package.json says "plastron": "file:../../plastron/plastron",
+      # so genenotejs must sit two levels below where plastron sits. Mirror
+      # the local layout by parking genenotejs at <workspace>/lion/genenotejs
+      # and plastron at <workspace>/plastron/plastron.
+      - name: Checkout genenotejs
+        uses: actions/checkout@v4
+        with:
+          path: lion/genenotejs
+
+      - name: Checkout plastron
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.PLASTRON_REPO }}
+          ref: ${{ env.PLASTRON_REF }}
+          path: plastron
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build plastron
+        working-directory: plastron/plastron
+        run: |
+          npm install
+          npm run build
+
+      - name: Install genenotejs
+        working-directory: lion/genenotejs
+        run: npm install
+
+      - name: Build genenotejs (single-file)
+        working-directory: lion/genenotejs
+        run: npm run build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: lion/genenotejs/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

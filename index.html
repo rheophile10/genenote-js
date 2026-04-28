@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Genenote</title>
+  </head>
+  <body>
+    <div id="bubbles" aria-hidden="true"></div>
+    <div id="titlebar">
+      <span class="brand">Genenote</span>
+      <button id="open-project">Open Project Folder…</button>
+      <button id="close-project" hidden>Close</button>
+      <button id="filter-toggle" hidden>Show hidden</button>
+      <button id="play-button" hidden>▶ Play</button>
+      <span id="project-path"></span>
+      <span id="status">Open a folder to begin.</span>
+    </div>
+    <section id="landing">
+      <h1>Genenote</h1>
+      <p>A visual notebook backed by folders on disk.</p>
+      <button id="landing-open">Open Project Folder…</button>
+      <p class="muted">
+        Pick any folder. Genenote will create a <code>.genenote/</code> subdirectory inside it to
+        hold your nodes, notes, and attachments. Works in Chromium browsers only.
+      </p>
+    </section>
+    <div id="main" hidden>
+      <div id="browser">
+        <svg id="canvas" tabindex="0"></svg>
+      </div>
+      <div id="detail">
+        <div id="placeholder">Select a node to view or edit it.</div>
+        <div id="form" hidden>
+          <label for="title-input">Title</label>
+          <input id="title-input" type="text" autocomplete="off" />
+          <label class="checkbox-row">
+            <input id="hide-segment-checkbox" type="checkbox" />
+            <span>Hide this segment</span>
+          </label>
+          <button id="materialize-button">CREATE FOLDER</button>
+          <div id="created-text"></div>
+          <div id="folder-path"></div>
+          <label for="notes-text">Notes</label>
+          <textarea id="notes-text" rows="10"></textarea>
+          <label>Attachments</label>
+          <ul id="attachments-list"></ul>
+          <div class="hint">Drop files onto the app to attach them to the selected node.</div>
+          <label>Cels</label>
+          <div id="cels-editor"></div>
+          <button id="save-button">save</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -16,7 +16,8 @@ concurrency:
 
 env:
   PLASTRON_REPO: ${{ vars.PLASTRON_REPO || format('{0}/plastron', github.repository_owner) }}
-  PLASTRON_REF: ${{ vars.PLASTRON_REF || 'main' }}
+  # Empty string lets actions/checkout pick plastron's default branch.
+  PLASTRON_REF: ${{ vars.PLASTRON_REF || '' }}
 
 jobs:
   build:
@@ -41,7 +42,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Build plastron
         working-directory: plastron/plastron
